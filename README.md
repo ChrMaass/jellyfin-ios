@@ -24,6 +24,21 @@
 
 Jellyfin for iOS is a mobile app built with [Expo](https://expo.io/) primarily targeting iOS devices. We welcome all contributions and pull requests! If you have a larger feature in mind please open an issue so we can discuss the implementation before you start. We use [GitHub Projects](https://github.com/jellyfin/jellyfin-ios/projects) as a general roadmap for releases.
 
+## Testing on iPhone Duo
+
+The iPhone Duo uses the existing iOS app. Open `ios/Jellyfin.xcworkspace`
+after installing the JavaScript dependencies and CocoaPods dependencies.
+Start Metro with `npm start` and select the iPhone Duo simulator in Xcode.
+Use the checked-in native project rather than regenerating it with a clean Expo prebuild.
+With the iOS 27 SDK, both simulator and device builds require iOS 15 or later.
+For iOS 13–14, use an older Xcode toolchain that still supports those targets.
+
+Fold and unfold on the server list, in settings, and during playback.
+With a server connected, check that the bottom tabs move to the leading
+edge when the window has enough space and disappear in full-screen video.
+Check that the selected server, back stack and playback position survive.
+Rotate in both directions and check that edge controls remain reachable.
+
 ## Translations
 
 Translations can be improved very easily from our [Weblate](https://translate.jellyfin.org/projects/jellyfin/jellyfin-expo/) instance. Look through the following graphic to see if your native language could use some work!
