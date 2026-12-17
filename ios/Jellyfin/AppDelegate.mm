@@ -1,5 +1,9 @@
 #import "AppDelegate.h"
 
+#import <EXScreenOrientation/EXScreenOrientationRegistry.h>
+#import <EXSplashScreen/EXSplashScreenService.h>
+#import <ExpoModulesCore/EXModuleRegistryProvider.h>
+
 #import <React/RCTBridge.h>
 #import <React/RCTBundleURLProvider.h>
 #import <React/RCTRootView.h>
@@ -29,12 +33,150 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
 @end
 #endif
 
+@interface JellyfinOrientation : NSObject <RCTBridgeModule>
+@property (nonatomic, weak) UIWindow *window;
+@property (nonatomic) UIInterfaceOrientationMask preference;
+@end
+
+@implementation JellyfinOrientation
+
+RCT_EXPORT_PRE_REGISTERED_MODULE(JellyfinOrientation)
+
+- (dispatch_queue_t)methodQueue
+{
+  return dispatch_get_main_queue();
+}
+
+- (UIInterfaceOrientationMask)orientationsForScene:(UIWindowScene *)scene
+{
+  if (!self.preference || !scene || scene != self.window.windowScene || scene.sizeRestrictions) {
+    return UIInterfaceOrientationMaskAll;
+  }
+  id<UICoordinateSpace> space;
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
+  if (@available(iOS 26, *)) {
+    UIWindowSceneGeometry *geometry = scene.effectiveGeometry;
+    if (geometry.isInteractivelyResizing || geometry.isInterfaceOrientationLocked) {
+      return UIInterfaceOrientationMaskAll;
+    }
+    space = geometry.coordinateSpace;
+  } else
+#endif
+  {
+    space = scene.coordinateSpace;
+  }
+  return CGSizeEqualToSize(space.bounds.size, scene.screen.coordinateSpace.bounds.size)
+    ? self.preference : UIInterfaceOrientationMaskAll;
+}
+
+RCT_EXPORT_METHOD(setMode:(NSString *)mode)
+{
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 160000
+  if (@available(iOS 16, *)) {
+    if ([mode isEqualToString:@"portrait"]) {
+      self.preference = UIInterfaceOrientationMaskPortrait;
+    } else if ([mode isEqualToString:@"landscape"]) {
+      self.preference = UIInterfaceOrientationMaskLandscape;
+    } else {
+      self.preference = UIInterfaceOrientationMaskAll;
+    }
+
+    UIViewController *root = self.window.rootViewController;
+    [root setNeedsUpdateOfSupportedInterfaceOrientations];
+    UIWindowScene *scene = self.window.windowScene;
+    UIInterfaceOrientationMask mask = [self orientationsForScene:scene];
+    if (mask == UIInterfaceOrientationMaskAll || !(root.supportedInterfaceOrientations & mask)) {
+      return;
+    }
+    UIWindowSceneGeometryPreferencesIOS *preferences =
+      [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask];
+    [scene requestGeometryUpdateWithPreferences:preferences errorHandler:^(NSError *error) {
+      // Geometry is a preference; UIKit may decline it during a transition.
+    }];
+  }
+#endif
+}
+
+@end
+
+@interface AppDelegate ()
+@property (nonatomic, strong) JellyfinOrientation *orientation;
+@property (nonatomic, strong) UIViewController *reactRoot;
+@property (nonatomic, copy) NSDictionary *launchOptions;
+@property (nonatomic) BOOL expoStarted;
+@end
+
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
   RCTAppSetupPrepareApp(application);
+  self.orientation = [JellyfinOrientation new];
+  self.launchOptions = launchOptions;
+  if (application.applicationState == UIApplicationStateBackground) {
+    // A background fetch may not connect a scene at all.
+    [self startExpo:application];
+  }
+  return YES;
+}
 
+- (void)startExpo:(UIApplication *)application
+{
+  if (!self.expoStarted) {
+    self.expoStarted = YES;
+    [super application:application didFinishLaunchingWithOptions:self.launchOptions];
+  }
+}
+
+- (void)connectWindow:(UIWindow *)window
+          application:(UIApplication *)application
+              options:(UISceneConnectionOptions *)options
+{
+  // SDK 46 modules still read the inherited app delegate window.
+  self.window = window;
+  self.orientation.window = window;
+  BOOL firstWindow = !self.reactRoot;
+  if (firstWindow) {
+    NSMutableDictionary *launch = [self.launchOptions mutableCopy] ?: [NSMutableDictionary dictionary];
+    UIOpenURLContext *context = options.URLContexts.anyObject;
+    if (context) {
+      launch[UIApplicationLaunchOptionsURLKey] = context.URL;
+      launch[UIApplicationLaunchOptionsSourceApplicationKey] = context.options.sourceApplication;
+      launch[UIApplicationLaunchOptionsAnnotationKey] = context.options.annotation;
+    }
+    for (NSUserActivity *activity in options.userActivities) {
+      if ([activity.activityType isEqualToString:NSUserActivityTypeBrowsingWeb]) {
+        launch[UIApplicationLaunchOptionsUserActivityDictionaryKey] = @{
+          UIApplicationLaunchOptionsUserActivityTypeKey: activity.activityType,
+          @"UIApplicationLaunchOptionsUserActivityKey": activity
+        };
+        break;
+      }
+    }
+    self.launchOptions = launch;
+    self.reactRoot = [self createReactRootWithOptions:launch];
+  }
+  window.rootViewController = self.reactRoot;
+  [window makeKeyAndVisible];
+  if (firstWindow) {
+    if (self.expoStarted) {
+      // A background launch ran the subscribers before there was a key window.
+      // Attach only their UI state, without replaying the launch callbacks.
+      EXSplashScreenService *splash = (EXSplashScreenService *)
+        [EXModuleRegistryProvider getSingletonModuleForClass:EXSplashScreenService.class];
+      [splash showSplashScreenFor:self.reactRoot options:EXSplashScreenDefault];
+      EXScreenOrientationRegistry *registry = (EXScreenOrientationRegistry *)
+        [EXModuleRegistryProvider getSingletonModuleForClass:EXScreenOrientationRegistry.class];
+      [registry updateCurrentScreenOrientation];
+    } else {
+      [self startExpo:application];
+    }
+    self.launchOptions = nil;
+  }
+}
+
+- (UIViewController *)createReactRootWithOptions:(NSDictionary *)launchOptions
+{
   RCTBridge *bridge = [self.reactDelegate createBridgeWithDelegate:self launchOptions:launchOptions];
 
 #if RCT_NEW_ARCH_ENABLED
@@ -49,21 +191,24 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
   UIView *rootView = [self.reactDelegate createRootViewWithBridge:bridge moduleName:@"main" initialProperties:initProps];
 
   rootView.backgroundColor = [UIColor whiteColor];
-  self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
   UIViewController *rootViewController = [self.reactDelegate createRootViewController];
   rootViewController.view = rootView;
-  self.window.rootViewController = rootViewController;
-  [self.window makeKeyAndVisible];
+  return rootViewController;
+}
 
-  [super application:application didFinishLaunchingWithOptions:launchOptions];
+- (UIInterfaceOrientationMask)orientationsForScene:(UIWindowScene *)scene
+{
+  return [self.orientation orientationsForScene:scene] ?: UIInterfaceOrientationMaskAll;
+}
 
-  return YES;
+- (UIInterfaceOrientationMask)application:(UIApplication *)application supportedInterfaceOrientationsForWindow:(UIWindow *)window
+{
+  return [self orientationsForScene:window.windowScene];
 }
 
 - (NSArray<id<RCTBridgeModule>> *)extraModulesForBridge:(RCTBridge *)bridge
 {
-  // If you'd like to export some custom RCTBridgeModules, add them here!
-  return @[];
+  return @[self.orientation];
 }
 
 /// This method controls whether the `concurrentRoot`feature of React18 is turned on or off.

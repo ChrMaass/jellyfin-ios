@@ -34,6 +34,18 @@
         "com.apple.developer.device-information.user-assigned-device-name": true
       },
       "infoPlist": {
+        "EXDefaultScreenOrientationMask": "UIInterfaceOrientationMaskAll",
+        "UIApplicationSceneManifest": {
+          "UIApplicationSupportsMultipleScenes": false,
+          "UISceneConfigurations": {
+            "UIWindowSceneSessionRoleApplication": [
+              {
+                "UISceneConfigurationName": "Default Configuration",
+                "UISceneDelegateClassName": "SceneDelegate"
+              }
+            ]
+          }
+        },
         "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera.",
         "UIBackgroundModes": [
           "audio",

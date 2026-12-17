@@ -6,4 +6,9 @@
 
 @interface AppDelegate : EXAppDelegateWrapper <RCTBridgeDelegate>
 
+- (void)connectWindow:(UIWindow *)window
+          application:(UIApplication *)application
+              options:(UISceneConnectionOptions *)options;
+- (UIInterfaceOrientationMask)orientationsForScene:(UIWindowScene *)scene;
+
 @end
