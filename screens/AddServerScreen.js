@@ -6,20 +6,25 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, Text, ThemeContext } from 'react-native-elements';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ServerInput from '../components/ServerInput';
 import { Screens } from '../constants/Screens';
+import { useLayoutHeight } from '../hooks/useLayoutHeight';
 import { useStores } from '../hooks/useStores';
+import { isCompact } from '../utils/Device';
 import { getIconName } from '../utils/Icons';
 
 const AddServerScreen = () => {
 	const navigation = useNavigation();
 	const { t } = useTranslation();
-	const { settingStore } = useStores();
+	const { serverStore, settingStore } = useStores();
 	const { theme } = useContext(ThemeContext);
+	const { height, onLayout } = useLayoutHeight();
+	// When there is no server the native navigator doesn't render a header.
+	const edges = serverStore.servers.length ? [ 'right', 'bottom', 'left' ] : undefined;
 
 	return (
 		<KeyboardAvoidingView
@@ -30,12 +35,18 @@ const AddServerScreen = () => {
 			behavior={Platform.OS == 'ios' ? 'padding' : 'height'}
 		>
 			<SafeAreaView
-				style={styles.container}
-				edges={[ 'right', 'bottom', 'left' ]}
+				style={styles.screen}
+				edges={edges}
 			>
-				<View style={styles.logoContainer}>
+				<ScrollView
+					style={styles.screen}
+					contentContainerStyle={styles.container}
+					contentInsetAdjustmentBehavior='never'
+					keyboardShouldPersistTaps='handled'
+					onLayout={onLayout}
+				>
 					<Image
-						style={styles.logoImage}
+						style={[ styles.logoImage, isCompact({ height }) && styles.compactLogo ]}
 						source={
 							settingStore.getTheme().dark ?
 								require('@jellyfin/ux-ios/logo-dark.png') :
@@ -43,33 +54,34 @@ const AddServerScreen = () => {
 						}
 						fadeDuration={0} // we need to adjust Android devices (https://facebook.github.io/react-native/docs/image#fadeduration) fadeDuration prop to `0` as it's default value is `300`
 					/>
-				</View>
-				<View>
-					<ServerInput
-						label={
-							<View style={styles.labelContainer}>
-								<Text
-									style={{
-										...styles.label,
-										color: theme.colors.grey1
-									}}
-								>
-									{t('addServer.address')}
-								</Text>
-								<Icon
-									type='ionicon'
-									name={getIconName('help-circle')}
-									containerStyle={styles.icon}
-									color={theme.colors.black}
-									onPress={() => {
-										navigation.navigate(Screens.ServerHelpScreen);
-									}}
-								/>
-							</View>
-						}
-						placeholder='https://jellyfin.org'
-					/>
-				</View>
+					<View>
+						<ServerInput
+							label={
+								<View style={styles.labelContainer}>
+									<Text
+										style={{
+											...styles.label,
+											color: theme.colors.grey1
+										}}
+									>
+										{t('addServer.address')}
+									</Text>
+									<Icon
+										type='ionicon'
+										name={getIconName('help-circle')}
+										containerStyle={styles.icon}
+										color={theme.colors.black}
+										accessibilityLabel={t('serverHelp.heading')}
+										onPress={() => {
+											navigation.navigate(Screens.ServerHelpScreen);
+										}}
+									/>
+								</View>
+							}
+							placeholder='https://jellyfin.org'
+						/>
+					</View>
+				</ScrollView>
 			</SafeAreaView>
 		</KeyboardAvoidingView>
 	);
@@ -80,20 +92,22 @@ const styles = StyleSheet.create({
 		flex: 1
 	},
 	container: {
-		flex: 1,
-		justifyContent: 'space-evenly'
-	},
-	logoContainer: {
+		flexGrow: 1,
+		justifyContent: 'space-evenly',
 		alignSelf: 'center',
-		paddingVertical: 10,
-		height: '40%',
-		maxHeight: 151,
-		maxWidth: '90%'
+		width: '100%',
+		maxWidth: 560,
+		paddingVertical: 12
 	},
 	logoImage: {
-		flex: 1,
 		resizeMode: 'contain',
-		maxWidth: '100%'
+		width: '80%',
+		height: 130,
+		alignSelf: 'center',
+		marginBottom: 8
+	},
+	compactLogo: {
+		height: 58
 	},
 	labelContainer: {
 		flexDirection: 'row',

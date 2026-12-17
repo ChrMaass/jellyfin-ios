@@ -4,197 +4,218 @@ exports[`ServerHelpScreen should render correctly 1`] = `
 <RNCSafeAreaView
   edges={
     Array [
-      "right",
       "bottom",
       "left",
+      "right",
+      "top",
     ]
   }
   style={
     Object {
       "flex": 1,
-      "paddingHorizontal": 15,
-      "paddingTop": 20,
     }
   }
 >
-  <Image
-    fadeDuration={0}
-    source={1}
-    style={
+  <RCTScrollView
+    contentContainerStyle={
       Object {
         "alignSelf": "center",
-        "height": 120,
-        "marginVertical": 20,
-        "resizeMode": "contain",
-        "width": 120,
-      }
-    }
-  />
-  <Text
-    style={
-      Object {
-        "color": "#242424",
-        "fontSize": 43.714285714285715,
-        "marginBottom": 20,
-        "textAlign": "center",
-      }
-    }
-  >
-    What is Jellyfin?
-  </Text>
-  <Text
-    style={
-      Object {
-        "color": "#242424",
         "flexGrow": 1,
-        "lineHeight": 24,
-        "marginHorizontal": 20,
-        "textAlign": "center",
+        "maxWidth": 640,
+        "paddingHorizontal": 15,
+        "paddingVertical": 20,
+        "width": "100%",
+      }
+    }
+    contentInsetAdjustmentBehavior="never"
+    onLayout={[Function]}
+    style={
+      Object {
+        "flex": 1,
       }
     }
   >
-    Jellyfin is the volunteer-built media solution. It allows you to host your own media and access it from anywhere.
+    <View>
+      <Image
+        fadeDuration={0}
+        source={1}
+        style={
+          Object {
+            "alignSelf": "center",
+            "height": 120,
+            "marginVertical": 20,
+            "resizeMode": "contain",
+            "width": 120,
+          }
+        }
+      />
+      <Text
+        style={
+          Object {
+            "color": "#242424",
+            "fontSize": 43.714285714285715,
+            "marginBottom": 20,
+            "textAlign": "center",
+          }
+        }
+      >
+        What is Jellyfin?
+      </Text>
+      <Text
+        style={
+          Object {
+            "color": "#242424",
+            "flexGrow": 1,
+            "lineHeight": 24,
+            "marginHorizontal": 20,
+            "textAlign": "center",
+          }
+        }
+      >
+        Jellyfin is the volunteer-built media solution. It allows you to host your own media and access it from anywhere.
 
 
 In order to use this client, you need to host your own Jellyfin server.
-  </Text>
-  <View
-    style={
-      Array [
-        Object {
-          "borderRadius": 3,
-          "overflow": "hidden",
-        },
-        Object {
-          "borderRadius": 3,
-        },
-        undefined,
-        false,
-      ]
-    }
-  >
-    <View
-      accessibilityRole="button"
-      accessibilityState={
-        Object {
-          "busy": false,
-          "disabled": false,
-        }
-      }
-      accessible={true}
-      collapsable={false}
-      focusable={true}
-      onClick={[Function]}
-      onResponderGrant={[Function]}
-      onResponderMove={[Function]}
-      onResponderRelease={[Function]}
-      onResponderTerminate={[Function]}
-      onResponderTerminationRequest={[Function]}
-      onStartShouldSetResponder={[Function]}
-      style={
-        Object {
-          "marginHorizontal": 40,
-          "marginVertical": 20,
-          "opacity": 1,
-        }
-      }
-    >
+      </Text>
       <View
         style={
-          Object {
-            "alignItems": "center",
-            "backgroundColor": "transparent",
-            "borderColor": "#2089dc",
-            "borderRadius": 3,
-            "borderWidth": 0,
-            "flexDirection": "row",
-            "justifyContent": "center",
-            "padding": 8,
-          }
+          Array [
+            Object {
+              "borderRadius": 3,
+              "overflow": "hidden",
+            },
+            Object {
+              "borderRadius": 3,
+            },
+            undefined,
+            false,
+          ]
         }
       >
-        <Text
+        <View
+          accessibilityRole="button"
+          accessibilityState={
+            Object {
+              "busy": false,
+              "disabled": false,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
           style={
             Object {
-              "color": "#2089dc",
-              "fontSize": 18,
-              "paddingVertical": 1,
-              "textAlign": "center",
+              "marginHorizontal": 40,
+              "marginVertical": 20,
+              "opacity": 1,
             }
           }
         >
-          Learn more about how to host your own server
-        </Text>
+          <View
+            style={
+              Object {
+                "alignItems": "center",
+                "backgroundColor": "transparent",
+                "borderColor": "#2089dc",
+                "borderRadius": 3,
+                "borderWidth": 0,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "padding": 8,
+              }
+            }
+          >
+            <Text
+              style={
+                Object {
+                  "color": "#2089dc",
+                  "fontSize": 18,
+                  "paddingVertical": 1,
+                  "textAlign": "center",
+                }
+              }
+            >
+              Learn more about how to host your own server
+            </Text>
+          </View>
+        </View>
       </View>
-    </View>
-  </View>
-  <View
-    style={
-      Array [
-        Object {
-          "borderRadius": 3,
-          "overflow": "hidden",
-        },
-        Object {
-          "borderRadius": 3,
-        },
-        undefined,
-        false,
-      ]
-    }
-  >
-    <View
-      accessibilityRole="button"
-      accessibilityState={
-        Object {
-          "busy": false,
-          "disabled": false,
-        }
-      }
-      accessible={true}
-      collapsable={false}
-      focusable={true}
-      onClick={[Function]}
-      onResponderGrant={[Function]}
-      onResponderMove={[Function]}
-      onResponderRelease={[Function]}
-      onResponderTerminate={[Function]}
-      onResponderTerminationRequest={[Function]}
-      onStartShouldSetResponder={[Function]}
-      style={
-        Object {
-          "opacity": 1,
-        }
-      }
-    >
       <View
         style={
-          Object {
-            "alignItems": "center",
-            "backgroundColor": "#2089dc",
-            "borderColor": "#2089dc",
-            "borderRadius": 3,
-            "borderWidth": 0,
-            "flexDirection": "row",
-            "justifyContent": "center",
-            "padding": 8,
-          }
+          Array [
+            Object {
+              "borderRadius": 3,
+              "overflow": "hidden",
+            },
+            Object {
+              "borderRadius": 3,
+            },
+            undefined,
+            false,
+          ]
         }
       >
-        <Text
+        <View
+          accessibilityRole="button"
+          accessibilityState={
+            Object {
+              "busy": false,
+              "disabled": false,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
           style={
             Object {
-              "color": "white",
-              "fontSize": 18,
-              "paddingVertical": 1,
-              "textAlign": "center",
+              "opacity": 1,
             }
           }
         >
-          OK
-        </Text>
+          <View
+            style={
+              Object {
+                "alignItems": "center",
+                "backgroundColor": "#2089dc",
+                "borderColor": "#2089dc",
+                "borderRadius": 3,
+                "borderWidth": 0,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "padding": 8,
+              }
+            }
+          >
+            <Text
+              style={
+                Object {
+                  "color": "white",
+                  "fontSize": 18,
+                  "paddingVertical": 1,
+                  "textAlign": "center",
+                }
+              }
+            >
+              OK
+            </Text>
+          </View>
+        </View>
       </View>
     </View>
-  </View>
+  </RCTScrollView>
 </RNCSafeAreaView>
 `;

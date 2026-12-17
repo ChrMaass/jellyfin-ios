@@ -10,7 +10,7 @@ import PropTypes from 'prop-types';
 import React, { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, StyleSheet } from 'react-native';
-import { Input, ThemeContext } from 'react-native-elements';
+import { Button, Input, ThemeContext } from 'react-native-elements';
 
 import { useStores } from '../hooks/useStores';
 import { getIconName } from '../utils/Icons';
@@ -33,6 +33,7 @@ const ServerInput = React.forwardRef(function ServerInput({
 	const { theme } = useContext(ThemeContext);
 
 	const onAddServer = async () => {
+		if (isValidating) return;
 		console.log('add server', host);
 		if (!host) {
 			setIsValid(false);
@@ -73,44 +74,55 @@ const ServerInput = React.forwardRef(function ServerInput({
 
 		// Save the server details
 		serverStore.addServer({ url });
+		setIsValidating(false);
 		// Call the success callback
 		onSuccess();
 	};
 
 	return (
-		<Input
-			testID='server-input'
-			ref={ref}
-			inputContainerStyle={{
-				...styles.inputContainerStyle,
-				backgroundColor: theme.colors.searchBg
-			}}
-			leftIcon={{
-				name: getIconName('globe-outline'),
-				type: 'ionicon',
-				color: theme.colors.grey3
-			}}
-			leftIconContainerStyle={styles.leftIconContainerStyle}
-			labelStyle={{
-				color: theme.colors.grey1
-			}}
-			placeholderTextColor={theme.colors.grey3}
-			rightIcon={isValidating ? <ActivityIndicator /> : null}
-			selectionColor={theme.colors.primary}
-			autoCapitalize='none'
-			autoCorrect={false}
-			autoCompleteType='off'
-			autoFocus={true}
-			keyboardType={Platform.OS === 'ios' ? 'url' : 'default'}
-			returnKeyType='go'
-			textContentType='URL'
-			editable={!isValidating}
-			value={host}
-			errorMessage={isValid ? null : validationMessage}
-			onChangeText={text => setHost(sanitizeHost(text))}
-			onSubmitEditing={() => onAddServer()}
-			{...props}
-		/>
+		<>
+			<Input
+				testID='server-input'
+				accessibilityLabel={t('addServer.address')}
+				ref={ref}
+				inputContainerStyle={{
+					...styles.inputContainerStyle,
+					backgroundColor: theme.colors.searchBg
+				}}
+				leftIcon={{
+					name: getIconName('globe-outline'),
+					type: 'ionicon',
+					color: theme.colors.grey3
+				}}
+				leftIconContainerStyle={styles.leftIconContainerStyle}
+				labelStyle={{
+					color: theme.colors.grey1
+				}}
+				placeholderTextColor={theme.colors.grey3}
+				rightIcon={isValidating ? <ActivityIndicator /> : null}
+				selectionColor={theme.colors.primary}
+				autoCapitalize='none'
+				autoCorrect={false}
+				autoCompleteType='off'
+				keyboardType={Platform.OS === 'ios' ? 'url' : 'default'}
+				returnKeyType='go'
+				textContentType='URL'
+				editable={!isValidating}
+				value={host}
+				errorMessage={isValid ? null : validationMessage}
+				onChangeText={text => setHost(sanitizeHost(text))}
+				onSubmitEditing={onAddServer}
+				{...props}
+			/>
+			<Button
+				testID='add-server-submit'
+				title={t('headings.addServer')}
+				onPress={onAddServer}
+				disabled={isValidating}
+				containerStyle={styles.submit}
+				buttonStyle={styles.submitButton}
+			/>
+		</>
 	);
 });
 
@@ -128,6 +140,12 @@ const styles = StyleSheet.create({
 	},
 	leftIconContainerStyle: {
 		marginLeft: 12
+	},
+	submit: {
+		marginHorizontal: 10
+	},
+	submitButton: {
+		minHeight: 44
 	}
 });
 

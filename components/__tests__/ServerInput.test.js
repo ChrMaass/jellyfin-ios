@@ -132,6 +132,17 @@ describe('ServerInput', () => {
 		act(unmount);
 	});
 
+	it('submits the current address with the visible button without requiring the keyboard', async () => {
+		const onSuccess = jest.fn();
+		const { getByTestId } = render(<ServerInput onSuccess={onSuccess} />);
+
+		fireEvent.changeText(getByTestId('server-input'), 'https://example.com/jellyfin');
+		fireEvent.press(getByTestId('add-server-submit'));
+
+		await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+		expect(validateServer).toHaveBeenCalledWith({ url: 'https://example.com/jellyfin' });
+	});
+
 	it('should show error if parseUrl throws', async () => {
 		const onError = jest.fn();
 		const onSuccess = jest.fn();

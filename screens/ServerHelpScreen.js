@@ -6,63 +6,74 @@
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet } from 'react-native';
 import { Button, Text } from 'react-native-elements';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { QuickStartUrl } from '../constants/Links';
 import { Screens } from '../constants/Screens';
+import { useLayoutHeight } from '../hooks/useLayoutHeight';
 import { isCompact } from '../utils/Device';
 import { openBrowser } from '../utils/WebBrowser';
 
 const ServerHelpScreen = () => {
 	const navigation = useNavigation();
 	const { t } = useTranslation();
-	const window = useWindowDimensions();
+	const { height, onLayout } = useLayoutHeight();
 
 	return (
-		<SafeAreaView
-			style={styles.screen}
-			edges={[ 'right', 'bottom', 'left' ]}
-		>
-			{isCompact(window) ? null : <Image
-				style={styles.icon}
-				source={require('@jellyfin/ux-ios/icon-transparent.png')}
-				fadeDuration={0} // we need to adjust Android devices (https://facebook.github.io/react-native/docs/image#fadeduration) fadeDuration prop to `0` as it's default value is `300`
-			/>}
+		<SafeAreaView style={styles.screen}>
+			<ScrollView
+				style={styles.screen}
+				onLayout={onLayout}
+				contentContainerStyle={styles.content}
+				contentInsetAdjustmentBehavior='never'
+			>
+				{!isCompact({ height }) && <Image
+					style={styles.icon}
+					source={require('@jellyfin/ux-ios/icon-transparent.png')}
+					fadeDuration={0} // we need to adjust Android devices (https://facebook.github.io/react-native/docs/image#fadeduration) fadeDuration prop to `0` as it's default value is `300`
+				/>}
 
-			<Text h2 style={styles.heading}>
-				{t('serverHelp.heading')}
-			</Text>
+				<Text h2 style={styles.heading}>
+					{t('serverHelp.heading')}
+				</Text>
 
-			<Text style={styles.text}>
-				{t('serverHelp.description')}
-			</Text>
+				<Text style={styles.text}>
+					{t('serverHelp.description')}
+				</Text>
 
-			<Button
-				style={styles.learnMoreButton}
-				title={t('serverHelp.learnMore')}
-				type='clear'
-				onPress={() => {
-					openBrowser(QuickStartUrl);
-				}}
-			/>
+				<Button
+					style={styles.learnMoreButton}
+					title={t('serverHelp.learnMore')}
+					type='clear'
+					onPress={() => {
+						openBrowser(QuickStartUrl);
+					}}
+				/>
 
-			<Button
-				title={t('common.ok')}
-				onPress={() => {
-					navigation.goBack();
-				}}
-			/>
+				<Button
+					title={t('common.ok')}
+					onPress={() => {
+						navigation.goBack();
+					}}
+				/>
+			</ScrollView>
 		</SafeAreaView>
 	);
 };
 
 const styles = StyleSheet.create({
 	screen: {
-		paddingTop: 20,
-		paddingHorizontal: 15,
 		flex: 1
+	},
+	content: {
+		flexGrow: 1,
+		width: '100%',
+		maxWidth: 640,
+		alignSelf: 'center',
+		paddingVertical: 20,
+		paddingHorizontal: 15
 	},
 	icon: {
 		height: 120,
