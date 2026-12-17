@@ -65,7 +65,7 @@ const STORE_NAME = 'SettingStore';
 // This initial state must be a method because it has computed values that *might* change over time (tests & functionality broke without this)
 const initialState: () => State = () => ({
 	activeServer: 0,
-	isRotationLockEnabled: Platform.OS === 'ios' && !Platform.isPad,
+	isRotationLockEnabled: false,
 	isScreenLockEnabled: Platform.OS === 'ios'
 		? !!Platform.Version && compareVersions(String(Platform.Version), '14') < 0
 		: true,

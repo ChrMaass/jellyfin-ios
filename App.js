@@ -13,7 +13,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { NavigationContainer } from '@react-navigation/native';
 import { Asset } from 'expo-asset';
 import * as Font from 'expo-font';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import PropTypes from 'prop-types';
@@ -22,6 +21,7 @@ import { useColorScheme } from 'react-native';
 import { ThemeContext, ThemeProvider } from 'react-native-elements';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import OrientationPolicy from './components/OrientationPolicy';
 import ThemeSwitcher from './components/ThemeSwitcher';
 import { useDownloadHandler } from './features/downloads/hooks/useDownloadHandler';
 import { useIsHydrated } from './hooks/useHydrated';
@@ -93,41 +93,13 @@ const App = ({ skipLoadingScreen }) => {
 		}
 	}, [ isHydrated ]);
 
-	useEffect(() => {
-		console.info('rotation lock setting changed!', settingStore.isRotationLockEnabled);
-		if (settingStore.isRotationLockEnabled) {
-			ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-		} else {
-			ScreenOrientation.unlockAsync();
-		}
-	}, [ settingStore.isRotationLockEnabled ]);
-
-	const updateScreenOrientation = async () => {
-		if (settingStore.isRotationLockEnabled) {
-			if (isFullscreen(rootStore)) {
-				// Lock to landscape orientation
-				// For some reason video apps on iPhone use LANDSCAPE_RIGHT ¯\_(ツ)_/¯
-				await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE_RIGHT);
-				// Allow either landscape orientation after forcing initial rotation
-				ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
-			} else {
-				// Restore portrait orientation lock
-				ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-			}
-		}
-	};
-
-	useEffect(() => {
-		// Update the screen orientation
-		updateScreenOrientation();
-	}, [ isFullscreen(rootStore) ]);
-
 	if (!(isSplashReady && isMigrated) && !skipLoadingScreen) {
 		return null;
 	}
 
 	return (
 		<SafeAreaProvider>
+			<OrientationPolicy />
 			<ThemeProvider theme={settingStore.getTheme().Elements}>
 				<ThemeSwitcher />
 				<StatusBar

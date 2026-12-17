@@ -26,7 +26,7 @@ describe('SettingStore', () => {
 			store.result.current.reset();
 		});
 		expect(store.result.current.activeServer).toBe(0);
-		expect(store.result.current.isRotationLockEnabled).toBe(true);
+		expect(store.result.current.isRotationLockEnabled).toBe(false);
 		expect(store.result.current.isScreenLockEnabled).toBe(false);
 		expect(store.result.current.isTabLabelsEnabled).toBe(true);
 		expect(store.result.current.themeId).toBe('dark');
@@ -154,7 +154,7 @@ describe('SettingStore', () => {
 		});
 
 		expect(store.result.current.activeServer).toBe(0);
-		expect(store.result.current.isRotationLockEnabled).toBe(true);
+		expect(store.result.current.isRotationLockEnabled).toBe(false);
 		expect(store.result.current.isScreenLockEnabled).toBe(false);
 		expect(store.result.current.isTabLabelsEnabled).toBe(true);
 		expect(store.result.current.themeId).toBe('dark');
