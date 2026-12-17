@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screens } from '../constants/Screens';
 import { useStores } from '../hooks/useStores';
 import DownloadScreen from '../screens/DownloadScreen';
+import { isFullscreen } from '../stores/RootStore';
 import { getIconName } from '../utils/Icons';
 
 import HomeNavigator from './HomeNavigator';
@@ -61,7 +62,7 @@ const TabNavigator = () => {
 
 	const tabBarStyle: ViewStyle = {};
 	// Hide the bottom tab bar when in fullscreen view
-	if (rootStore.isFullscreen) {
+	if (isFullscreen(rootStore)) {
 		tabBarStyle.display = 'none';
 	}
 	// Use a smaller height for the tab bar when labels are disabled

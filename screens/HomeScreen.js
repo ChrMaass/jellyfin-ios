@@ -21,7 +21,9 @@ import VideoPlayer from '../components/VideoPlayer';
 import Colors from '../constants/Colors';
 import { Screens } from '../constants/Screens';
 import { useStores } from '../hooks/useStores';
+import { isFullscreen } from '../stores/RootStore';
 import { getIconName } from '../utils/Icons';
+import { getHorizontalInsetStyle } from '../utils/Layout';
 
 const HomeScreen = () => {
 	const { rootStore, serverStore, mediaStore, settingStore } = useStores();
@@ -34,6 +36,13 @@ const HomeScreen = () => {
 	const [ httpErrorStatus, setHttpErrorStatus ] = useState(null);
 
 	const webview = useRef(null);
+	const { clearWebFullscreen } = rootStore;
+	const fullscreen = isFullscreen(rootStore);
+
+	const reloadWebView = () => {
+		clearWebFullscreen();
+		webview.current?.reload();
+	};
 
 	useEffect(() => {
 		// Pressing the Home tab when it is already active navigates to home screen in webview
@@ -56,8 +65,11 @@ const HomeScreen = () => {
 
 			BackHandler.addEventListener('hardwareBackPress', onBackPress);
 
-			return () => BackHandler.removeEventListener('hardwareBackPress', onBackPress);
-		}, [ webview ])
+			return () => {
+				BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+				clearWebFullscreen();
+			};
+		}, [ clearWebFullscreen ])
 	);
 
 	// Report media updates to the audio/video plugin
@@ -94,7 +106,7 @@ const HomeScreen = () => {
 
 	useEffect(() => {
 		if (rootStore.isReloadRequired) {
-			webview.current?.reload();
+			reloadWebView();
 			rootStore.set({ isReloadRequired: false });
 		}
 	}, [ rootStore.isReloadRequired ]);
@@ -123,16 +135,13 @@ const HomeScreen = () => {
 	}, [ httpErrorStatus ]);
 
 	// NOTE: We use a standard View and insets to workaround https://github.com/AppAndFlow/react-native-safe-area-context/issues/204
-	const safeAreaPadding = {};
-	if (!rootStore.isFullscreen) {
-		safeAreaPadding.paddingLeft = insets.left;
-		safeAreaPadding.paddingRight = insets.right;
-
-		// When not in fullscreen, the top adjustment is handled by the spacer View for iOS
-		if (Platform.OS !== 'ios') {
-			safeAreaPadding.paddingTop = insets.top;
-		}
-	}
+	const safeAreaPadding = {
+		...getHorizontalInsetStyle(insets),
+		// The iOS spacer draws the status area. The tab bar normally owns the
+		// bottom inset; once hidden, keep web player controls above that edge.
+		paddingTop: Platform.OS === 'ios' ? 0 : insets.top,
+		paddingBottom: fullscreen ? insets.bottom : 0
+	};
 
 	// Hide webview until loaded
 	const webviewStyle = (isLoading || httpErrorStatus) ? StyleSheet.compose(styles.container, styles.loading) : styles.container;
@@ -147,12 +156,12 @@ const HomeScreen = () => {
 			style={{
 				...styles.container,
 				...safeAreaPadding,
-				backgroundColor: rootStore.isFullscreen ? Colors.blue : theme.colors.background
+				backgroundColor: fullscreen ? Colors.blue : theme.colors.background
 			}}
 		>
-			{Platform.OS === 'ios' && !rootStore.isFullscreen && (
+			{Platform.OS === 'ios' && (
 				<View style={{
-					backgroundColor: theme.colors.grey0,
+					backgroundColor: fullscreen ? Colors.blue : theme.colors.grey0,
 					height: insets.top
 				}} />
 			)}
@@ -162,6 +171,8 @@ const HomeScreen = () => {
 						ref={webview}
 						style={webviewStyle}
 						containerStyle={webviewStyle}
+						contentInsetAdjustmentBehavior='never'
+						automaticallyAdjustContentInsets={false}
 						refreshControlProps={{
 							// iOS colors
 							tintColor: theme.colors.grey1,
@@ -188,7 +199,7 @@ const HomeScreen = () => {
 									type: 'ionicon'
 								}}
 								buttonTitle={t('home.retry')}
-								onPress={() => webview.current?.reload()}
+								onPress={reloadWebView}
 							/>
 						)}
 						// Loading screen is displayed when refreshing
@@ -211,9 +222,7 @@ const HomeScreen = () => {
 						}}
 						// Reload the webview if the process terminated in the background
 						// refs: https://github.com/react-native-webview/react-native-webview/blob/1d8205af06dbb0bad0d8f208bb2a37ce5f732fd3/docs/Reference.md#oncontentprocessdidterminate
-						onContentProcessDidTerminate={() => {
-							webview.current?.reload();
-						}}
+						onContentProcessDidTerminate={reloadWebView}
 					/>
 					<AudioPlayer/>
 					<VideoPlayer/>

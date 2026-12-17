@@ -96,7 +96,7 @@ window.NativeShell = {
 	},
 
 	enableFullscreen: function() {
-		postExpoEvent('enableFullscreen');
+		postExpoEvent('enableFullscreen', { url: window.location.href });
 	},
 
 	disableFullscreen: function() {

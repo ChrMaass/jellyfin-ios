@@ -23,18 +23,24 @@ import { logger } from './middleware/logger';
 
 type State = {
 	deviceId: string,
-	isFullscreen: boolean,
+	isWebFullscreen: boolean,
+	isNativeFullscreen: boolean,
 	isReloadRequired: boolean,
 	didPlayerCloseManually: boolean,
 }
 
 type Actions = {
 	set: (v: Partial<State>) => void,
+	clearWebFullscreen: () => void,
 	getSdk: () => Jellyfin,
 	reset: () => void,
 }
 
 export type RootStore = State & Actions
+
+export function isFullscreen(state: Pick<State, 'isWebFullscreen' | 'isNativeFullscreen'>) {
+	return state.isWebFullscreen || state.isNativeFullscreen;
+}
 
 const STORE_NAME = 'RootStore';
 
@@ -42,8 +48,9 @@ const initialState: State = {
 	/** Generate a random unique device id */
 	deviceId: uuidv4(),
 
-	/** Is the fullscreen interface active */
-	isFullscreen: false,
+	/** Web chrome and the native player can enter and leave fullscreen independently. */
+	isWebFullscreen: false,
+	isNativeFullscreen: false,
 
 	/** Does the webview require a reload */
 	isReloadRequired: false,
@@ -61,6 +68,9 @@ export const useRootStore = create<State & Actions>()(
 					...prev,
 					...state
 				})),
+				clearWebFullscreen: () => {
+					if (_get().isWebFullscreen) _set({ isWebFullscreen: false });
+				},
 				getSdk: () => new Jellyfin({
 					clientInfo: {
 						name: getAppName(),

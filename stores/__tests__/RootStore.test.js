@@ -10,13 +10,13 @@ import { Jellyfin } from '@jellyfin/sdk';
 
 import { renderHook, act } from '@testing-library/react';
 
-import { useRootStore } from '../RootStore';
+import { isFullscreen, useRootStore } from '../RootStore';
 
 describe('RootStore', () => {
 	it('should initialize with default values', () => {
 		const store = renderHook(() => useRootStore((state) => state)).result.current;
 
-		expect(store.isFullscreen).toBe(false);
+		expect(isFullscreen(store)).toBe(false);
 		expect(store.isReloadRequired).toBe(false);
 		expect(store.didPlayerCloseManually).toBe(true);
 
@@ -29,13 +29,14 @@ describe('RootStore', () => {
 
 		act(() => {
 			storeHook.result.current.set({
-				isFullscreen: true,
+				isWebFullscreen: true,
+				isNativeFullscreen: true,
 				isReloadRequired: true,
 				didPlayerCloseManually: false
 			});
 		});
 
-		expect(storeHook.result.current.isFullscreen).toBe(true);
+		expect(isFullscreen(storeHook.result.current)).toBe(true);
 		expect(storeHook.result.current.isReloadRequired).toBe(true);
 		expect(storeHook.result.current.didPlayerCloseManually).toBe(false);
 
@@ -43,8 +44,23 @@ describe('RootStore', () => {
 			storeHook.result.current.reset();
 		});
 
-		expect(storeHook.result.current.isFullscreen).toBe(false);
+		expect(isFullscreen(storeHook.result.current)).toBe(false);
 		expect(storeHook.result.current.isReloadRequired).toBe(false);
 		expect(storeHook.result.current.didPlayerCloseManually).toBe(true);
+	});
+
+	it('clears only web fullscreen when the web page leaves fullscreen', () => {
+		const { result } = renderHook(() => useRootStore((state) => state));
+		act(() => {
+			result.current.set({ isWebFullscreen: true, isNativeFullscreen: true });
+		});
+		act(() => result.current.clearWebFullscreen());
+		expect(result.current.isWebFullscreen).toBe(false);
+		expect(result.current.isNativeFullscreen).toBe(true);
+		expect(isFullscreen(result.current)).toBe(true);
+		act(() => {
+			result.current.set({ isNativeFullscreen: false });
+		});
+		expect(isFullscreen(result.current)).toBe(false);
 	});
 });

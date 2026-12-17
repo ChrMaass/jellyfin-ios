@@ -15,6 +15,7 @@ import { Screens } from '../constants/Screens';
 import { useActiveServerHandler } from '../hooks/useActiveServerHandler';
 import { useStores } from '../hooks/useStores';
 import AddServerScreen from '../screens/AddServerScreen';
+import { isFullscreen } from '../stores/RootStore';
 
 import TabNavigator from './TabNavigator';
 import type { AppStackParams } from './types';
@@ -36,7 +37,7 @@ const AppNavigator = () => {
 		<AppStack.Navigator
 			initialRouteName={hasSavedServer ? Screens.MainScreen : Screens.AddServerScreen}
 			screenOptions={{
-				autoHideHomeIndicator: rootStore.isFullscreen,
+				autoHideHomeIndicator: isFullscreen(rootStore),
 				headerShown: false
 			}}
 		>

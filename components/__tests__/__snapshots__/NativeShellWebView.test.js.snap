@@ -2,7 +2,9 @@
 
 exports[`NativeShellWebView should render correctly 1`] = `
 <RCTScrollView
+  bounces={true}
   collapsable={false}
+  contentInsetAdjustmentBehavior="never"
   handlerTag={1}
   handlerType="NativeViewGestureHandler"
   onGestureHandlerEvent={[Function]}
@@ -20,7 +22,6 @@ exports[`NativeShellWebView should render correctly 1`] = `
   style={
     Object {
       "flex": 1,
-      "height": "100%",
     }
   }
 >
@@ -33,7 +34,13 @@ exports[`NativeShellWebView should render correctly 1`] = `
             "flex": 1,
             "overflow": "hidden",
           },
-          undefined,
+          Array [
+            undefined,
+            Object {
+              "flex": 0,
+              "height": 1334,
+            },
+          ],
         ]
       }
     >
@@ -91,6 +98,7 @@ true;
         onLoadingProgress={[Function]}
         onLoadingStart={[Function]}
         onMessage={[Function]}
+        onRenderProcessGone={[Function]}
         onScroll={[Function]}
         onShouldStartLoadWithRequest={[Function]}
         showsHorizontalScrollIndicator={false}
@@ -109,10 +117,7 @@ true;
             Object {
               "backgroundColor": "#ffffff",
             },
-            Object {
-              "flex": 1,
-              "height": 1334,
-            },
+            undefined,
           ]
         }
         textInteractionEnabled={true}

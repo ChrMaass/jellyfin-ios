@@ -10,7 +10,7 @@ import { AUTHORIZATION_PARAMETER } from '@jellyfin/sdk/lib/constants';
 import { MediaType } from '@jellyfin/sdk/lib/generated-client/models/media-type';
 import { nativeApplicationVersion } from 'expo-application';
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake';
-import React, { ForwardRefRenderFunction, useImperativeHandle, useRef, useState } from 'react';
+import React, { ForwardRefRenderFunction, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, Platform } from 'react-native';
 import type { WebView, WebViewMessageEvent } from 'react-native-webview';
@@ -18,6 +18,7 @@ import type { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { LEGACY_AUTHORIZATION_PARAMETER } from '../constants/api';
 import { useStores } from '../hooks/useStores';
 import DownloadModel from '../models/DownloadModel';
+import { isFullscreen } from '../stores/RootStore';
 import { getAppName, getDeviceProfile, getSafeDeviceName } from '../utils/Device';
 import StaticScriptLoader from '../utils/StaticScriptLoader';
 import { openBrowser } from '../utils/WebBrowser';
@@ -34,10 +35,20 @@ const NativeShellWebView: ForwardRefRenderFunction<WebView, NativeShellWebViewPr
 	useImperativeHandle(outerRef, () => innerRef.current as WebView, []);
 
 	const { rootStore, downloadStore, serverStore, mediaStore, settingStore } = useStores();
+	const { clearWebFullscreen } = rootStore;
 	const [ isRefreshing, setIsRefreshing ] = useState(false);
+	const lastPageUrl = useRef<string>();
+	const fullscreenPageUrl = useRef<string>();
 	const { t } = useTranslation();
 
 	const server = serverStore.servers[settingStore.activeServer];
+	const source = useMemo(() => ({ uri: server.urlString }), [ server.urlString ]);
+
+	useEffect(() => {
+		// If we leave this web page or screen without a disableFullscreen message,
+		// release its claim on fullscreen without touching active native playback.
+		return clearWebFullscreen;
+	}, [ clearWebFullscreen, source ]);
 
 	const injectedJavaScript = `
 window.ExpoAppInfo = {
@@ -80,7 +91,7 @@ true;
 
 	const onRefresh = () => {
 		// Disable pull to refresh when in fullscreen
-		if (rootStore.isFullscreen) return;
+		if (isFullscreen(rootStore)) return;
 
 		// Stop media playback in native players
 		mediaStore.set({ shouldStop: true });
@@ -98,10 +109,11 @@ true;
 					BackHandler.exitApp();
 					break;
 				case 'enableFullscreen':
-					rootStore.set({ isFullscreen: true });
+					fullscreenPageUrl.current = data?.url || lastPageUrl.current;
+					rootStore.set({ isWebFullscreen: true });
 					break;
 				case 'disableFullscreen':
-					rootStore.set({ isFullscreen: false });
+					clearWebFullscreen();
 					break;
 				case 'downloadFile': {
 					console.log('Download item', data);
@@ -209,15 +221,42 @@ true;
 			{...props}
 			// Allow any origin blocking can break various things like book playback
 			originWhitelist={[ '*' ]}
-			source={{ uri: server.urlString }}
+			source={source}
 			// Inject javascript for NativeShell
 			// This method is preferred, but only supported on iOS currently
 			injectedJavaScriptBeforeContentLoaded={Platform.OS === 'ios' ? injectedJavaScript : undefined}
 			// Fallback for non-iOS
 			injectedJavaScript={Platform.OS !== 'ios' ? injectedJavaScript : undefined}
 			onMessage={onMessage}
+			onNavigationStateChange={navigationState => {
+				if (fullscreenPageUrl.current && fullscreenPageUrl.current !== navigationState.url) {
+					clearWebFullscreen();
+				}
+				lastPageUrl.current = navigationState.url;
+				props.onNavigationStateChange?.(navigationState);
+			}}
+			onLoadStart={event => {
+				clearWebFullscreen();
+				props.onLoadStart?.(event);
+			}}
+			onError={event => {
+				clearWebFullscreen();
+				props.onError?.(event);
+			}}
+			onHttpError={event => {
+				clearWebFullscreen();
+				props.onHttpError?.(event);
+			}}
+			onContentProcessDidTerminate={event => {
+				clearWebFullscreen();
+				props.onContentProcessDidTerminate?.(event);
+			}}
+			onRenderProcessGone={event => {
+				clearWebFullscreen();
+				props.onRenderProcessGone?.(event);
+			}}
 			isRefreshing={isRefreshing}
-			onRefresh={onRefresh}
+			onRefresh={isFullscreen(rootStore) ? undefined : onRefresh}
 			// Make scrolling feel faster
 			decelerationRate='normal'
 			// Media playback options to fix video player

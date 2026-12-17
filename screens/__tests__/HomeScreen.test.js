@@ -5,7 +5,7 @@
  */
 
 import { NavigationContainer } from '@react-navigation/native';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { ThemeProvider } from 'react-native-elements';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,7 +22,14 @@ jest.mock('@react-navigation/native', () => {
 	};
 });
 
-jest.mock('../../components/NativeShellWebView', () => 'NativeShellWebView');
+const mockReload = jest.fn();
+jest.mock('../../components/NativeShellWebView', () => {
+	const { createElement, forwardRef, useImperativeHandle } = require('react');
+	return forwardRef(function MockNativeShellWebView(props, ref) {
+		useImperativeHandle(ref, () => ({ reload: mockReload }), []);
+		return createElement('NativeShellWebView', props);
+	});
+});
 
 jest.mock('../../hooks/useStores');
 useStores.mockImplementation(() => ({
@@ -56,6 +63,29 @@ describe('HomeScreen', () => {
 		);
 
 		expect(toJSON()).toMatchSnapshot();
+	});
+
+	it('releases web fullscreen before reloading after a web process loss', () => {
+		const calls = [];
+		const clearWebFullscreen = jest.fn(() => calls.push('clear-web-fullscreen'));
+		mockReload.mockImplementationOnce(() => calls.push('reload'));
+		useStores.mockImplementationOnce(() => ({
+			rootStore: { isWebFullscreen: true, isNativeFullscreen: false, clearWebFullscreen },
+			settingStore: { activeServer: 0 },
+			mediaStore: { getPositionMillis: jest.fn() },
+			serverStore: { servers: [{ urlString: 'https://example.com' }] }
+		}));
+		const { container } = render(
+			<SafeAreaProvider>
+				<ThemeProvider>
+					<NavigationContainer>
+						<HomeScreen />
+					</NavigationContainer>
+				</ThemeProvider>
+			</SafeAreaProvider>
+		);
+		fireEvent(container.findByType('NativeShellWebView'), 'contentProcessDidTerminate');
+		expect(calls).toEqual([ 'clear-web-fullscreen', 'reload' ]);
 	});
 
 	it('should render null when no servers are present', () => {

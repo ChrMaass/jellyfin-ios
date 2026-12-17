@@ -18,8 +18,8 @@ const VideoPlayer = () => {
 	const { rootStore, mediaStore } = useStores();
 
 	const player = useRef(null);
+	const didRequestFullscreen = useRef(false);
 	// Local player fullscreen state
-	const [ isPresenting, setIsPresenting ] = useState(false);
 	const [ isDismissing, setIsDismissing ] = useState(false);
 
 	// Set the audio mode when the video player is created
@@ -41,6 +41,8 @@ const VideoPlayer = () => {
 				positionMillis: mediaStore.getPositionMillis(),
 				shouldPlay: true
 			});
+		} else {
+			didRequestFullscreen.current = false;
 		}
 	}, [ mediaStore.type, mediaStore.uri ]);
 
@@ -66,9 +68,13 @@ const VideoPlayer = () => {
 	}, [ mediaStore.shouldStop ]);
 
 	const openFullscreen = () => {
-		if (!isPresenting) {
+		// A layout or orientation change can emit onReadyForDisplay again.
+		// Do not re-present an already active fullscreen player.
+		if (mediaStore.type === MediaType.Video && !didRequestFullscreen.current) {
+			didRequestFullscreen.current = true;
 			player.current?.presentFullscreenPlayer()
 				.catch(e => {
+					didRequestFullscreen.current = false;
 					console.error(e);
 					Alert.alert(e);
 				});
@@ -106,18 +112,14 @@ const VideoPlayer = () => {
 			onFullscreenUpdate={({ fullscreenUpdate }) => {
 				switch (fullscreenUpdate) {
 					case VideoFullscreenUpdate.PLAYER_WILL_PRESENT:
-						setIsPresenting(true);
-						rootStore.set({ isFullscreen: true });
-						break;
-					case VideoFullscreenUpdate.PLAYER_DID_PRESENT:
-						setIsPresenting(false);
+						rootStore.set({ isNativeFullscreen: true });
 						break;
 					case VideoFullscreenUpdate.PLAYER_WILL_DISMISS:
 						setIsDismissing(true);
 						break;
 					case VideoFullscreenUpdate.PLAYER_DID_DISMISS:
 						setIsDismissing(false);
-						rootStore.set({ isFullscreen: false });
+						rootStore.set({ isNativeFullscreen: false });
 						mediaStore.reset();
 						player.current?.unloadAsync()
 							.catch(console.debug);

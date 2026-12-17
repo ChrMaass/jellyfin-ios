@@ -6,8 +6,10 @@ exports[`HomeScreen should render ErrorView when invalid server exists 1`] = `
     Object {
       "backgroundColor": undefined,
       "flex": 1,
-      "paddingLeft": 0,
-      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingEnd": 0,
+      "paddingStart": 0,
+      "paddingTop": 0,
     }
   }
 >
@@ -19,84 +21,101 @@ exports[`HomeScreen should render ErrorView when invalid server exists 1`] = `
       }
     }
   />
-  <View
-    style={
+  <RCTScrollView
+    collapsable={false}
+    contentContainerStyle={
       Object {
-        "backgroundColor": undefined,
-        "bottom": 0,
-        "flex": 1,
-        "left": 0,
+        "alignSelf": "center",
+        "flexGrow": 1,
+        "maxWidth": 640,
         "paddingHorizontal": 15,
-        "position": "absolute",
-        "right": 0,
-        "top": 0,
+        "paddingTop": 16,
+        "width": "100%",
       }
     }
-  >
-    <View
-      style={
+    contentInsetAdjustmentBehavior="never"
+    handlerTag={1}
+    handlerType="NativeViewGestureHandler"
+    onGestureHandlerEvent={[Function]}
+    onGestureHandlerStateChange={[Function]}
+    onLayout={[Function]}
+    style={
+      Array [
         Object {
-          "flexGrow": 1,
-          "justifyContent": "center",
-        }
-      }
-    >
+          "flex": 1,
+        },
+        Object {
+          "backgroundColor": undefined,
+        },
+      ]
+    }
+  >
+    <View>
       <View
         style={
           Object {
-            "overflow": "hidden",
+            "flexGrow": 1,
+            "justifyContent": "center",
           }
         }
       >
         <View
-          replaceTheme={[Function]}
-          testID="error-view-icon"
-          updateTheme={[Function]}
+          style={
+            Object {
+              "overflow": "hidden",
+            }
+          }
         >
           <View
-            style={
-              Object {
-                "alignItems": "center",
-                "backgroundColor": "transparent",
-                "justifyContent": "center",
-              }
-            }
+            replaceTheme={[Function]}
+            testID="error-view-icon"
+            updateTheme={[Function]}
           >
-            <Text />
+            <View
+              style={
+                Object {
+                  "alignItems": "center",
+                  "backgroundColor": "transparent",
+                  "justifyContent": "center",
+                }
+              }
+            >
+              <Text />
+            </View>
           </View>
         </View>
+        <Text
+          style={
+            Object {
+              "color": "#242424",
+              "fontSize": 43.714285714285715,
+              "marginVertical": 40,
+              "textAlign": "center",
+            }
+          }
+          testID="error-view-heading"
+        >
+          Server is invalid
+        </Text>
+        <Text
+          style={
+            Object {
+              "color": "#242424",
+              "marginBottom": 40,
+              "marginHorizontal": 20,
+              "textAlign": "center",
+            }
+          }
+          testID="error-view-message"
+        >
+          Something has happened and the saved server information is invalid. Try removing the server from Settings and add it again.
+        </Text>
       </View>
-      <Text
-        style={
-          Object {
-            "color": "#242424",
-            "fontSize": 43.714285714285715,
-            "marginVertical": 40,
-            "textAlign": "center",
-          }
-        }
-        testID="error-view-heading"
-      >
-        Server is invalid
-      </Text>
-      <Text
-        style={
-          Object {
-            "color": "#242424",
-            "marginBottom": 40,
-            "marginHorizontal": 20,
-            "textAlign": "center",
-          }
-        }
-        testID="error-view-message"
-      >
-        Something has happened and the saved server information is invalid. Try removing the server from Settings and add it again.
-      </Text>
+      <View
+        testID="error-view-details"
+      />
     </View>
-    <View
-      testID="error-view-details"
-    />
-  </View>
+  </RCTScrollView>
 </View>
 `;
 
@@ -106,8 +125,10 @@ exports[`HomeScreen should render correctly 1`] = `
     Object {
       "backgroundColor": undefined,
       "flex": 1,
-      "paddingLeft": 0,
-      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingEnd": 0,
+      "paddingStart": 0,
+      "paddingTop": 0,
     }
   }
 >
@@ -120,6 +141,7 @@ exports[`HomeScreen should render correctly 1`] = `
     }
   />
   <NativeShellWebView
+    automaticallyAdjustContentInsets={false}
     containerStyle={
       Array [
         Object {
@@ -130,6 +152,7 @@ exports[`HomeScreen should render correctly 1`] = `
         },
       ]
     }
+    contentInsetAdjustmentBehavior="never"
     onContentProcessDidTerminate={[Function]}
     onError={[Function]}
     onHttpError={[Function]}

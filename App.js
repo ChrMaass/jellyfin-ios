@@ -28,6 +28,7 @@ import { useIsHydrated } from './hooks/useHydrated';
 import { useMobxMigration } from './hooks/useMobxMigration';
 import { useStores } from './hooks/useStores';
 import RootNavigator from './navigation/RootNavigator';
+import { isFullscreen } from './stores/RootStore';
 import StaticScriptLoader from './utils/StaticScriptLoader';
 
 // Import i18n configuration
@@ -103,7 +104,7 @@ const App = ({ skipLoadingScreen }) => {
 
 	const updateScreenOrientation = async () => {
 		if (settingStore.isRotationLockEnabled) {
-			if (rootStore.isFullscreen) {
+			if (isFullscreen(rootStore)) {
 				// Lock to landscape orientation
 				// For some reason video apps on iPhone use LANDSCAPE_RIGHT ¯\_(ツ)_/¯
 				await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE_RIGHT);
@@ -119,7 +120,7 @@ const App = ({ skipLoadingScreen }) => {
 	useEffect(() => {
 		// Update the screen orientation
 		updateScreenOrientation();
-	}, [ rootStore.isFullscreen ]);
+	}, [ isFullscreen(rootStore) ]);
 
 	if (!(isSplashReady && isMigrated) && !skipLoadingScreen) {
 		return null;
@@ -132,7 +133,7 @@ const App = ({ skipLoadingScreen }) => {
 				<StatusBar
 					style='light'
 					backgroundColor={theme.colors.grey0}
-					hidden={rootStore.isFullscreen}
+					hidden={isFullscreen(rootStore)}
 				/>
 				<NavigationContainer theme={settingStore.getTheme().Navigation}>
 					<RootNavigator />
