@@ -60,6 +60,19 @@ target 'Jellyfin' do
     installer.pods_project.build_configurations.each do |config|
         config.build_settings['OTHER_CPLUSPLUSFLAGS'] = '-Wno-deprecated-literal-operator'
     end
+
+    # SDK 27 rejects deployment targets below iOS 15, including for pod bundles.
+    ([installer.pods_project] + installer.pods_project.targets).each do |target|
+      target.build_configurations.each do |config|
+        settings = config.build_settings
+        minimum = settings['IPHONEOS_DEPLOYMENT_TARGET']
+        next unless minimum && Gem::Version.new(minimum) < Gem::Version.new('15.0')
+
+        %w[iphoneos iphonesimulator].each do |sdk|
+          settings["IPHONEOS_DEPLOYMENT_TARGET[sdk=#{sdk}27.*]"] ||= '15.0'
+        end
+      end
+    end
   end
 
   post_integrate do |installer|
