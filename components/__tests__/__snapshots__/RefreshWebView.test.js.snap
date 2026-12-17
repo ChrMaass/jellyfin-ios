@@ -2,7 +2,9 @@
 
 exports[`RefreshWebView should render 1`] = `
 <RCTScrollView
+  bounces={false}
   collapsable={false}
+  contentInsetAdjustmentBehavior="never"
   handlerTag={1}
   handlerType="NativeViewGestureHandler"
   onGestureHandlerEvent={[Function]}
@@ -19,7 +21,6 @@ exports[`RefreshWebView should render 1`] = `
   style={
     Object {
       "flex": 1,
-      "height": "100%",
     }
   }
 >
@@ -32,7 +33,13 @@ exports[`RefreshWebView should render 1`] = `
             "flex": 1,
             "overflow": "hidden",
           },
-          undefined,
+          Array [
+            undefined,
+            Object {
+              "flex": 0,
+              "height": 1334,
+            },
+          ],
         ]
       }
     >
@@ -61,10 +68,7 @@ exports[`RefreshWebView should render 1`] = `
             Object {
               "backgroundColor": "#ffffff",
             },
-            Object {
-              "flex": 1,
-              "height": 1334,
-            },
+            undefined,
           ]
         }
         textInteractionEnabled={true}

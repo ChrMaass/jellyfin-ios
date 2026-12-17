@@ -6,10 +6,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import React, { type FC, useContext } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import React, { type FC, type ReactElement, useContext } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Button, Icon, Text, ThemeContext } from 'react-native-elements';
+import { ScrollView } from 'react-native-gesture-handler';
 
+import { useLayoutHeight } from '../hooks/useLayoutHeight';
 import { isCompact } from '../utils/Device';
 import { getIconName } from '../utils/Icons';
 
@@ -26,6 +28,7 @@ interface ErrorViewProps {
 	buttonIcon?: IconProps;
 	buttonTitle?: string;
 	onPress?: () => void;
+	refreshControl?: ReactElement;
 }
 
 const ErrorView: FC<ErrorViewProps> = ({
@@ -35,23 +38,28 @@ const ErrorView: FC<ErrorViewProps> = ({
 	details = [],
 	buttonIcon,
 	buttonTitle,
-	onPress
+	onPress,
+	refreshControl
 }) => {
-	const window = useWindowDimensions();
-	const marginVertical = isCompact(window) ? 20 : 40;
+	const { height, onLayout } = useLayoutHeight();
+	const compact = isCompact({ height });
+	const marginVertical = compact ? 20 : 40;
 	const { theme } = useContext(ThemeContext);
 
 	return (
-		<View style={{
-			...styles.container,
-			backgroundColor: theme.colors?.background
-		}}>
+		<ScrollView
+			style={[ styles.container, { backgroundColor: theme.colors?.background }]}
+			onLayout={onLayout}
+			contentContainerStyle={styles.content}
+			contentInsetAdjustmentBehavior='never'
+			refreshControl={refreshControl}
+		>
 			<View style={styles.body}>
 				<Icon
 					testID='error-view-icon'
 					name={icon.name}
 					type={icon.type}
-					size={isCompact(window) ? 60 : 100}
+					size={compact ? 60 : 100}
 				/>
 				<Text
 					testID='error-view-heading'
@@ -87,15 +95,21 @@ const ErrorView: FC<ErrorViewProps> = ({
 					onPress={onPress}
 				/>
 			)}
-		</View>
+		</ScrollView>
 	);
 };
 
 const styles = StyleSheet.create({
 	container: {
-		...StyleSheet.absoluteFillObject,
-		flex: 1,
-		paddingHorizontal: 15
+		flex: 1
+	},
+	content: {
+		flexGrow: 1,
+		paddingHorizontal: 15,
+		paddingTop: 16,
+		width: '100%',
+		maxWidth: 640,
+		alignSelf: 'center'
 	},
 	body: {
 		flexGrow: 1,

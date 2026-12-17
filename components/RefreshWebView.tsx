@@ -7,9 +7,11 @@
  */
 
 import React, { useState } from 'react';
-import { Dimensions, RefreshControl, type RefreshControlProps, StyleSheet } from 'react-native';
+import { RefreshControl, type RefreshControlProps, StyleSheet } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { WebView, type WebViewProps } from 'react-native-webview';
+
+import { useLayoutHeight } from '../hooks/useLayoutHeight';
 
 export interface RefreshWebViewProps extends WebViewProps {
 	isRefreshing: boolean;
@@ -22,17 +24,20 @@ export interface RefreshWebViewProps extends WebViewProps {
  */
 const RefreshWebView = React.forwardRef<WebView, RefreshWebViewProps>(
 	function RefreshWebView({ isRefreshing, onRefresh, refreshControlProps = {}, ...webViewProps }, ref) {
-		const [ height, setHeight ] = useState(Dimensions.get('screen').height);
-		const [ isEnabled, setEnabled ] = useState(typeof onRefresh === 'function');
+		const { height, onLayout } = useLayoutHeight();
+		const [ isAtTop, setIsAtTop ] = useState(true);
+		const canRefresh = typeof onRefresh === 'function' && isAtTop;
 
 		return (
 			<ScrollView
-				onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+				onLayout={onLayout}
+				contentInsetAdjustmentBehavior='never'
+				bounces={canRefresh}
 				refreshControl={
 					<RefreshControl
 						{...refreshControlProps}
-						enabled={isEnabled}
-						onRefresh={onRefresh}
+						enabled={canRefresh}
+						onRefresh={canRefresh ? onRefresh : undefined}
 						refreshing={isRefreshing}
 					/>
 				}
@@ -42,19 +47,11 @@ const RefreshWebView = React.forwardRef<WebView, RefreshWebViewProps>(
 				<WebView
 					ref={ref}
 					{...webViewProps}
-					onScroll={(e) =>
-						setEnabled(
-							typeof onRefresh === 'function' &&
-								e.nativeEvent.contentOffset.y <= 0
-						)
-					}
-					style={
-						StyleSheet.flatten([
-							styles.view,
-							{ height },
-							webViewProps.style
-						])
-					}
+					onScroll={(e) => {
+						setIsAtTop(e.nativeEvent.contentOffset.y <= 0);
+						webViewProps.onScroll?.(e);
+					}}
+					containerStyle={[ webViewProps.containerStyle, { height, flex: 0 }]}
 				/>
 			</ScrollView>
 		);
@@ -63,8 +60,7 @@ const RefreshWebView = React.forwardRef<WebView, RefreshWebViewProps>(
 
 const styles = StyleSheet.create({
 	view: {
-		flex: 1,
-		height: '100%'
+		flex: 1
 	}
 });
 
