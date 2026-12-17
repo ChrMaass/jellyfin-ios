@@ -10,6 +10,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { act, render } from '@testing-library/react-native';
 import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useStores } from '../../hooks/useStores';
 import DownloadModel from '../../models/DownloadModel';
@@ -66,7 +67,8 @@ describe('DownloadScreen', () => {
 		const v = render(
 			<NavigationContainer>
 				<DownloadScreen />
-			</NavigationContainer>
+			</NavigationContainer>,
+			{ wrapper: SafeAreaProvider }
 		);
 
 		expect(v.toJSON()).toMatchSnapshot();

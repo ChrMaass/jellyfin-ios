@@ -1,17 +1,13 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`SettingsScreen should render correctly 1`] = `
-<RNCSafeAreaView
-  edges={
-    Array [
-      "right",
-      "left",
-    ]
-  }
+<View
   style={
     Object {
       "backgroundColor": undefined,
       "flex": 1,
+      "paddingEnd": 0,
+      "paddingStart": 0,
     }
   }
 >
@@ -212,6 +208,14 @@ exports[`SettingsScreen should render correctly 1`] = `
         5,
         9,
       ]
+    }
+    style={
+      Object {
+        "alignSelf": "center",
+        "flex": 1,
+        "maxWidth": 720,
+        "width": "100%",
+      }
     }
   >
     <View>
@@ -740,5 +744,5 @@ exports[`SettingsScreen should render correctly 1`] = `
       </View>
     </View>
   </RCTScrollView>
-</RNCSafeAreaView>
+</View>
 `;

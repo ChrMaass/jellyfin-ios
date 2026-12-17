@@ -13,7 +13,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, SectionList, StyleSheet, View } from 'react-native';
 import { Text, ThemeContext } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AppInfoFooter from '../components/AppInfoFooter';
 import BrowserListItem from '../components/BrowserListItem';
@@ -24,12 +24,14 @@ import Links from '../constants/Links';
 import { Screens } from '../constants/Screens';
 import { useStores } from '../hooks/useStores';
 import { isSystemThemeSupported } from '../utils/Device';
+import { getHorizontalInsetStyle } from '../utils/Layout';
 
 const SettingsScreen = () => {
 	const { rootStore, serverStore, settingStore, mediaStore, downloadStore } = useStores();
 	const navigation = useNavigation();
 	const { t } = useTranslation();
 	const { theme } = useContext(ThemeContext);
+	const insets = useSafeAreaInsets();
 	const [ isServerInfoPending, setIsServerInfoPending ] = useState(true);
 
 	useEffect(() => {
@@ -255,14 +257,15 @@ const SettingsScreen = () => {
 	};
 
 	return (
-		<SafeAreaView
+		<View
 			style={{
 				...styles.container,
+				...getHorizontalInsetStyle(insets),
 				backgroundColor: theme.colors.background
 			}}
-			edges={[ 'right', 'left' ]}
 		>
 			<SectionList
+				style={styles.list}
 				sections={getSections()}
 				extraData={{
 					activeServer: settingStore.activeServer,
@@ -293,13 +296,19 @@ const SettingsScreen = () => {
 				ListFooterComponent={AppInfoFooter}
 				showsVerticalScrollIndicator={false}
 			/>
-		</SafeAreaView>
+		</View>
 	);
 };
 
 const styles = StyleSheet.create({
 	container: {
 		flex: 1
+	},
+	list: {
+		flex: 1,
+		width: '100%',
+		maxWidth: 720,
+		alignSelf: 'center'
 	},
 	header: {
 		fontWeight: '600',

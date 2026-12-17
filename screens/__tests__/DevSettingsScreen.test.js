@@ -6,13 +6,15 @@
 
 import { act, render } from '@testing-library/react-native';
 import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import DevSettingsScreen from '../DevSettingsScreen';
 
 describe('DevSettingsScreen', () => {
 	it('should render correctly', () => {
 		const { toJSON, unmount } = render(
-			<DevSettingsScreen />
+			<DevSettingsScreen />,
+			{ wrapper: SafeAreaProvider }
 		);
 
 		expect(toJSON()).toMatchSnapshot();

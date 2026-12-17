@@ -15,7 +15,7 @@ import React, { useCallback, useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { Button, ThemeContext } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ErrorView from '../components/ErrorView';
 import { Screens } from '../constants/Screens';
@@ -26,6 +26,7 @@ import { getDownloadItemActions } from '../features/downloads/utils/downloadItem
 import { useStores } from '../hooks/useStores';
 import type DownloadModel from '../models/DownloadModel';
 import { getFilesUri } from '../utils/File';
+import { getHorizontalInsetStyle } from '../utils/Layout';
 
 /** The statuses that indicate a download should not exist on the file system. */
 const NO_FILE_STATUSES = new Set<DownloadStatus>([ DownloadStatus.Failed, DownloadStatus.Pending ]);
@@ -37,6 +38,7 @@ const DownloadScreen = () => {
 	const { downloadStore, mediaStore } = useStores();
 	const { t } = useTranslation();
 	const { theme } = useContext(ThemeContext);
+	const insets = useSafeAreaInsets();
 	const [ isEditMode, setIsEditMode ] = useState(false);
 	const [ selectedItems, setSelectedItems ] = useState<DownloadModel[]>([]);
 
@@ -231,12 +233,12 @@ const DownloadScreen = () => {
 	), [ isEditMode, onAction, selectedItems, toggleSelectedItem ]);
 
 	return (
-		<SafeAreaView
+		<View
 			style={{
 				...styles.container,
+				...getHorizontalInsetStyle(insets),
 				backgroundColor: theme.colors?.background
 			}}
-			edges={[ 'right', 'left' ]}
 		>
 			{downloadStore.downloads.size > 0 ? (
 				<FlatList
@@ -258,7 +260,7 @@ const DownloadScreen = () => {
 					message={t('downloads.noDownloads.description')}
 				/>
 			)}
-		</SafeAreaView>
+		</View>
 	);
 };
 

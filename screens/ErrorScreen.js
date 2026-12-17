@@ -10,11 +10,11 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
 import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import { ThemeContext } from 'react-native-elements';
-import { ScrollView } from 'react-native-gesture-handler';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ErrorView from '../components/ErrorView';
 import { Screens } from '../constants/Screens';
+import { getHorizontalInsetStyle } from '../utils/Layout';
 
 const ErrorScreen = () => {
 	const [ isRefreshing, setIsRefreshing ] = useState(false);
@@ -26,19 +26,14 @@ const ErrorScreen = () => {
 	const route = useRoute();
 	const { icon, heading, message, details, buttonIcon, buttonTitle } = route.params;
 
-	const safeAreaEdges = [ 'right', 'left' ];
-	if (Platform.OS !== 'ios') {
-		safeAreaEdges.push('top');
-	}
-
 	return (
-		<SafeAreaView
+		<View
 			style={{
 				...styles.container,
+				...getHorizontalInsetStyle(insets),
+				paddingTop: Platform.OS === 'ios' ? 0 : insets.top,
 				backgroundColor: theme.colors.background
 			}}
-			edges={safeAreaEdges}
-			mode='margin'
 		>
 			{Platform.OS === 'ios' && (
 				<View style={{
@@ -46,14 +41,14 @@ const ErrorScreen = () => {
 					height: insets.top
 				}} />
 			)}
-			{/* We need to wrap the ErrorView in a ScrollView to enable the same pull to */}
-			{/* refresh behavior as the WebView since network errors render _inside_ the WebView */}
-			<ScrollView
-				style={{
-					...StyleSheet.absoluteFill,
-					top: Platform.OS === 'ios' ? insets.top : 0
-				}}
-				contentContainerStyle={{ flex: 1 }}
+			<ErrorView
+				icon={icon}
+				heading={heading}
+				message={message}
+				details={details}
+				buttonIcon={buttonIcon}
+				buttonTitle={buttonTitle}
+				onPress={() => navigation.replace(Screens.HomeScreen)}
 				refreshControl={
 					<RefreshControl
 						refreshing={isRefreshing}
@@ -71,18 +66,8 @@ const ErrorScreen = () => {
 						progressBackgroundColor={theme.colors.background}
 					/>
 				}
-			>
-				<ErrorView
-					icon={icon}
-					heading={heading}
-					message={message}
-					details={details}
-					buttonIcon={buttonIcon}
-					buttonTitle={buttonTitle}
-					onPress={() => navigation.replace(Screens.HomeScreen)}
-				/>
-			</ScrollView>
-		</SafeAreaView>
+			/>
+		</View>
 	);
 };
 

@@ -9,6 +9,7 @@ import { act, render } from '@testing-library/react-native';
 import React from 'react';
 import { Platform } from 'react-native';
 import { ThemeProvider } from 'react-native-elements';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '../../i18n';
 import { useStores } from '../../hooks/useStores';
@@ -38,7 +39,8 @@ describe('SettingsScreen', () => {
 				<NavigationContainer>
 					<SettingsScreen />
 				</NavigationContainer>
-			</ThemeProvider>
+			</ThemeProvider>,
+			{ wrapper: SafeAreaProvider }
 		);
 
 		expect(toJSON()).toMatchSnapshot();
